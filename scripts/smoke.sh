@@ -2442,6 +2442,12 @@ expect_eq "(transition) 22 --no-model で log 行にモデルが付かず補足�
   "$(tr_lastlog | grep -c ' T-04 doing→review attempt=1 中断から再開$')"
 expect_eq "(transition) 22 終了コードは 0" "0" "$TR_RC"
 
+tr_setup std
+printf '#!/bin/sh\nexit 1\n' > "$TR/.git/hooks/pre-commit"; chmod +x "$TR/.git/hooks/pre-commit"
+git -C "$TR" config core.hooksPath .git/hooks
+tr_run P-TEST T-01 doing
+expect_eq "(transition) 23 何も出力しない pre-commit がコミットを拒否したら終了コード 1 で計画票と log を元に戻す" "1 0 same same" "$(tr_nochange)"
+
 echo
 echo "== diff_gate.py（D-012 フェーズ3） =="
 DG="$TMP/dg"

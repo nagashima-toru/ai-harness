@@ -379,7 +379,8 @@ def commit_files(root, files, subject, paths):
         if r.returncode == 0:
             r = run_git(root, "commit", "-q", "-m", subject, "--", *paths)
         if r.returncode != 0:
-            err = r.stderr
+            # 出力の無い pre-commit フックなどは標準エラーが空になるので、終了コードで判定する
+            err = r.stderr.strip() or r.stdout.strip() or "git の終了コード %d" % r.returncode
     except OSError as exc:
         err = str(exc)
 
